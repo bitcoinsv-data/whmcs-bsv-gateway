@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php-version: ['8.1', '8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: gmp, curl, zip, pdo_sqlite
+          coverage: none
+      - name: Lint
+        run: find modules includes bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Tests
+        run: php tests/run.php
+      - name: Build release ZIP
+        run: php bin/build-zip.php
+  old-php:
+    # WHMCS 8.13 also runs on PHP 7.2 to 7.4. There the gateway only says that it needs a newer PHP.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '7.2'
+          coverage: none
+      - name: Files that WHMCS always reads
+        run: |
+          php -l modules/gateways/bitcoinsv.php
+          php -l modules/gateways/bitcoinsv/lib/load.php
+          php -l includes/hooks/bitcoinsv.php
+          php -r 'define("WHMCS", true); function add_hook($n, $p, $f) { $f(array()); } require "modules/gateways/bitcoinsv.php"; require "includes/hooks/bitcoinsv.php"; $c = bitcoinsv_config(); echo strip_tags($c["UsageNotes"]["Value"]), "\n", bitcoinsv_link(array()), "\n"; bitcoinsv_config_validate(array());'

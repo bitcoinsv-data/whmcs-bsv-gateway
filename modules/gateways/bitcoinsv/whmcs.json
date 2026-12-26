@@ -1,0 +1,26 @@
+{
+    "schema": "1.0",
+    "type": "whmcs-gateways",
+    "name": "bitcoinsv",
+    "license": "Apache-2.0",
+    "category": "payments",
+    "description": {
+        "name": "Bitcoin SV (BSV)",
+        "tagline": "Accept Bitcoin SV (BSV) on your invoices, straight into your own wallet.",
+        "long": "Each invoice gets its own address of your wallet, a BSV amount and a QR code. The gateway checks the payment on the blockchain and marks the invoice paid with the confirmations you set. It needs no private key and never holds your funds."
+    },
+    "logo": {
+        "filename": "logo.png"
+    },
+    "support": {
+        "homepage": "https:\/\/github.com\/bitcoinsv-data\/whmcs-bsv-gateway",
+        "support_url": "https:\/\/github.com\/bitcoinsv-data\/whmcs-bsv-gateway\/issues",
+        "docs_url": "https:\/\/github.com\/bitcoinsv-data\/whmcs-bsv-gateway#readme"
+    },
+    "authors": [
+        {
+            "name": "BSV Data",
+            "homepage": "https:\/\/github.com\/bitcoinsv-data"
+        }
+    ]
+}
